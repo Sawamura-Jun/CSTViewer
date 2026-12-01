@@ -5,11 +5,73 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Forms = System.Windows.Forms;
 
 namespace CSTViewer.Tests;
 
 public class ImageSamplingQualityTests
 {
+    [Fact]
+    public Task TrayDownscaleQuality_UpdatesMainAndDetailImages() => RunOnStaAsync(() =>
+    {
+        const int side = 64;
+        var bitmap = PreviewLoadingTests.CreateBitmap(side, side, 71);
+        var window = CreateWindow();
+        BitmapScalingMode previousMode = ViewerSettings.IdleDownscaleMode;
+        try
+        {
+            var viewport = Field<ImageViewport>(window, "_viewport");
+            var dpi = VisualTreeHelper.GetDpi(window);
+            double maxDpiScale = Math.Max(dpi.DpiScaleX, dpi.DpiScaleY);
+            double minDpiScale = Math.Min(dpi.DpiScaleX, dpi.DpiScaleY);
+            viewport.Resize(new Size(48 / maxDpiScale, 48 / maxDpiScale));
+            viewport.SetImage(new Size(side, side));
+            var image = (Image)window.FindName("DisplayedImage");
+            image.Width = image.Height = side;
+            image.Source = bitmap;
+            typeof(MainWindow).GetMethod("SetDisplayedDetailRegion", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(window, [new ImageDetailRegion(0, new Int32Rect(0, 0, side, side), bitmap)]);
+            var overlay = (Image)window.FindName("DetailRegionImage");
+
+            void AssertScalingModes(BitmapScalingMode expected)
+            {
+                Assert.Equal(expected, RenderOptions.GetBitmapScalingMode(image));
+                Assert.Equal(expected, RenderOptions.GetBitmapScalingMode(overlay));
+            }
+
+            using var tray = new TrayIcon(() => { }, mode =>
+            {
+                ViewerSettings.IdleDownscaleMode = mode;
+                window.UpdateBitmapScalingMode();
+            }, () => { });
+            var notifyIcon = (Forms.NotifyIcon)typeof(TrayIcon)
+                .GetField("_notifyIcon", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
+            var qualityItem = Assert.IsType<Forms.ToolStripMenuItem>(
+                notifyIcon.ContextMenuStrip!.Items["TrayHighQualityDownscaleMenuItem"]);
+            window.UpdateBitmapScalingMode();
+            Assert.False(qualityItem.Checked);
+            AssertScalingModes(BitmapScalingMode.LowQuality);
+            qualityItem.PerformClick();
+            Assert.True(qualityItem.Checked);
+            AssertScalingModes(BitmapScalingMode.HighQuality);
+            qualityItem.PerformClick();
+            Assert.False(qualityItem.Checked);
+            AssertScalingModes(BitmapScalingMode.LowQuality);
+
+            // 等倍以上では、設定にかかわらず最近傍補間を使う。
+            qualityItem.PerformClick();
+            viewport.ZoomToScale(new Point(0, 0), 1.25 / minDpiScale);
+            window.UpdateBitmapScalingMode();
+            AssertScalingModes(BitmapScalingMode.NearestNeighbor);
+        }
+        finally
+        {
+            ViewerSettings.IdleDownscaleMode = previousMode;
+            window.Close();
+        }
+        return Task.CompletedTask;
+    });
+
     [Theory]
     [InlineData(0.75)]
     [InlineData(0.85)]
@@ -23,8 +85,10 @@ public class ImageSamplingQualityTests
         var bitmap = BitmapSource.Create(width, height, 96, 96, PixelFormats.Gray8, null, pixels, width);
         bitmap.Freeze();
         var window = CreateWindow();
+        BitmapScalingMode previousMode = ViewerSettings.IdleDownscaleMode;
         try
         {
+            ViewerSettings.IdleDownscaleMode = BitmapScalingMode.HighQuality;
             var viewport = Field<ImageViewport>(window, "_viewport");
             double dpiScale = VisualTreeHelper.GetDpi(window).DpiScaleX;
             viewport.Resize(new Size(width * scale / dpiScale, height * scale / dpiScale));
@@ -56,7 +120,11 @@ public class ImageSamplingQualityTests
             Assert.True(darkness.Max() - darkness.Min() < 85,
                 $"縮小率{scale}で線の濃さが不均一です: {darkness.Min()}〜{darkness.Max()}");
         }
-        finally { window.Close(); }
+        finally
+        {
+            ViewerSettings.IdleDownscaleMode = previousMode;
+            window.Close();
+        }
         return Task.CompletedTask;
     });
 
@@ -97,7 +165,7 @@ public class ImageSamplingQualityTests
             var fit = image.Source;
             Assert.NotNull(fit);
             Assert.True(viewport.IsFitMode);
-            Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(image));
+            Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(image));
             var canvas = (FrameworkElement)window.FindName("ImageViewportCanvas");
             window.HandleViewportWheel(new Point(canvas.ActualWidth / 2, canvas.ActualHeight / 2),
                 120 * 2, System.Windows.Input.ModifierKeys.None);
@@ -106,7 +174,7 @@ public class ImageSamplingQualityTests
             Assert.True(viewport.IsFitMode);
             Assert.Same(fit, image.Source);
             Assert.Null(image.Clip);
-            Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(image));
+            Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(image));
         }
         finally
         {

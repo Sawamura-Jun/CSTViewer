@@ -1060,7 +1060,7 @@ public partial class MainWindow : Window
     private static bool HasEnoughResolution(BitmapSource bitmap, Size size) =>
         bitmap.PixelWidth >= size.Width - 1 && bitmap.PixelHeight >= size.Height - 1;
 
-    private void UpdateBitmapScalingMode()
+    internal void UpdateBitmapScalingMode()
     {
         UpdateDetailRegionScalingMode();
         if (DisplayedImage.Source is not BitmapSource bitmap) return;
@@ -1068,12 +1068,17 @@ public partial class MainWindow : Window
         var dpi = VisualTreeHelper.GetDpi(this);
         double scaleX = DisplayedImage.Width * _viewport.Scale * dpi.DpiScaleX / bitmap.PixelWidth;
         double scaleY = DisplayedImage.Height * _viewport.Scale * dpi.DpiScaleY / bitmap.PixelHeight;
-        // 縮小中は画素を間引かず、段階画像への切り替え時も滑らか補間を維持する。
-        bool smooth = Math.Min(scaleX, scaleY) < ViewerSettings.BitmapSmoothScaleThreshold
-            || (_displaySource is { } source && !ReferenceEquals(source, bitmap));
-        RenderOptions.SetBitmapScalingMode(DisplayedImage, smooth
-            ? (_isInteracting ? BitmapScalingMode.LowQuality : BitmapScalingMode.HighQuality)
-            : BitmapScalingMode.NearestNeighbor);
+        bool isMipmap = _displaySource is { } source && !ReferenceEquals(source, bitmap);
+        RenderOptions.SetBitmapScalingMode(DisplayedImage, GetBitmapScalingMode(Math.Min(scaleX, scaleY), isMipmap));
+    }
+
+    private BitmapScalingMode GetBitmapScalingMode(double scale, bool isMipmap = false)
+    {
+        if (scale < ViewerSettings.BitmapSmoothScaleThreshold)
+            return _isInteracting ? BitmapScalingMode.LowQuality : ViewerSettings.IdleDownscaleMode;
+        // メインの段階画像は、等倍以上でも切り替え時の滑らかさを保つ。
+        if (isMipmap) return _isInteracting ? BitmapScalingMode.LowQuality : BitmapScalingMode.HighQuality;
+        return BitmapScalingMode.NearestNeighbor;
     }
 
     protected override void OnClosed(EventArgs e)

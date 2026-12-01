@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace CSTViewer;
@@ -69,7 +70,7 @@ public partial class App : Application
         // 相対パスの保存先には起動元を使い、常駐プロセスはそのフォルダーをロックしないようにする。
         _startupWorkingDirectory = workingDirectory;
         Directory.SetCurrentDirectory(Environment.SystemDirectory);
-        _trayIcon = new TrayIcon(() => QueueOpenRequest([]), ExitApplication);
+        _trayIcon = new TrayIcon(() => QueueOpenRequest([]), SetIdleDownscaleMode, ExitApplication);
         // 同時起動の要求より先に、最初の起動で指定した画像を表示する。
         await OpenWindowsAsync(paths);
         _startupReady = true;
@@ -136,6 +137,12 @@ public partial class App : Application
         // Application.MainWindowが閉じた画面を保持すると、常駐中に回収されなくなる。
         if (ReferenceEquals(MainWindow, window))
             MainWindow = Windows.OfType<MainWindow>().FirstOrDefault(other => !ReferenceEquals(other, window));
+    }
+
+    private void SetIdleDownscaleMode(BitmapScalingMode mode)
+    {
+        ViewerSettings.IdleDownscaleMode = mode;
+        foreach (var window in Windows.OfType<MainWindow>()) window.UpdateBitmapScalingMode();
     }
 
     private void ExitApplication()

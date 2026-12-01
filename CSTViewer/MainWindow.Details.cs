@@ -276,9 +276,7 @@ public partial class MainWindow
         var bitmap = DetailRegionImage.Source as System.Windows.Media.Imaging.BitmapSource ?? region.Bitmap;
         double scale = GetDisplayScale() * Math.Min(region.Rectangle.Width / (double)bitmap.PixelWidth,
             region.Rectangle.Height / (double)bitmap.PixelHeight);
-        RenderOptions.SetBitmapScalingMode(DetailRegionImage, scale < ViewerSettings.BitmapSmoothScaleThreshold
-            ? (_isInteracting ? BitmapScalingMode.LowQuality : BitmapScalingMode.HighQuality)
-            : BitmapScalingMode.NearestNeighbor);
+        RenderOptions.SetBitmapScalingMode(DetailRegionImage, GetBitmapScalingMode(scale));
     }
 
     private int GetDetailMipmapLevel(ImageDetailRegion region) => BitmapMipmapCache.RequiredLevel(GetDisplayScale()

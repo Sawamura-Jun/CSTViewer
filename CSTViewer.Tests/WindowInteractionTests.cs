@@ -37,7 +37,7 @@ public class WindowInteractionTests
     });
 
     [Theory]
-    [InlineData(1, BitmapScalingMode.HighQuality)]
+    [InlineData(1, BitmapScalingMode.LowQuality)]
     [InlineData(10, BitmapScalingMode.NearestNeighbor)]
     public Task Panning_PreservesInterpolationAndBitmapThroughPressDragAndRelease(int zoomSteps, BitmapScalingMode expectedMode)
     {
@@ -103,8 +103,10 @@ public class WindowInteractionTests
         {
             string path = SaveImage(4000, 2000, false);
             var window = new MainWindow(LogPath()) { ShowActivated = false, Width = 750, Height = 500 };
+            BitmapScalingMode previousMode = ViewerSettings.IdleDownscaleMode;
             try
             {
+                ViewerSettings.IdleDownscaleMode = BitmapScalingMode.HighQuality;
                 window.Show();
                 window.UpdateLayout();
                 await window.OpenImageAsync(path);
@@ -130,6 +132,7 @@ public class WindowInteractionTests
             }
             finally
             {
+                ViewerSettings.IdleDownscaleMode = previousMode;
                 window.Close();
                 File.Delete(path);
             }

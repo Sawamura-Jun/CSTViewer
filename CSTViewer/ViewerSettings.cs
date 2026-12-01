@@ -7,7 +7,7 @@ namespace CSTViewer;
 /// <summary>表示と操作感を調整するための主要パラメータ。</summary>
 public static class ViewerSettings
 {
-    public const string ApplicationTitle = "CSTViewer v1.2.5";
+    public const string ApplicationTitle = "CSTViewer v1.2.6";
     public const string UiCultureName = StartupSettings.UiCultureName;
     public const string TrayIconResourceName = "CSTViewer.Assets.CSTViewer.ico";
     public const string TrayMenuFontFamily = "Segoe UI";
@@ -15,6 +15,7 @@ public static class ViewerSettings
     public const string TrayMenuForeground = "#E6E6E6";
     public const string TrayMenuHoverBackground = "#3D3D3D";
     public const string TrayMenuBorder = "#454545";
+    internal const string TrayHighQualityDownscaleMenuText = "High-quality downscaling";
     // 初期レイアウトと画像寸法取得失敗時のサイズ（DIP）。画像未指定時の仮想画像の縦横比にも使う。
     public const double WindowWidth = 1000; // 1000
     public const double WindowHeight = 708;
@@ -109,8 +110,9 @@ public static class ViewerSettings
     public const int DetailCachePageLimit = 0;
     // Python版と同じく、縮小率が0.4未満なら1/2、1/4などの画像を選ぶ。
     public const double MipmapMinimumDisplayScale = 0.4;
-    // 縮小中は細線の欠落を防ぐため、等倍未満のすべての倍率で滑らか補間を使う。
+    // 等倍未満では、操作が落ち着いた後の補間品質をトレイから選べる。
     public const double BitmapSmoothScaleThreshold = 1.0;
+    internal static BitmapScalingMode IdleDownscaleMode { get; set; } = BitmapScalingMode.LowQuality;
     public const int MipmapCachePageLimit = 16;
     public const int PreviewCachePageLimit = 64;
     public static readonly bool EnablePerformanceLogging = false;

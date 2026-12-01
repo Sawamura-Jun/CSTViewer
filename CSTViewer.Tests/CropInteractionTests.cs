@@ -333,6 +333,9 @@ public class CropInteractionTests
                 Assert.Contains(ocr.Description, documentText);
                 Assert.Contains(language.LanguageCode == "ja" ? "右ボタン ＋ ホイール" : "right button + mouse wheel", documentText);
                 Assert.Contains(language.LanguageCode == "ja" ? "左右に並んでいる間は、タイトルバー" : "arranged side by side, use the title bar", documentText);
+                var downscale = Assert.Single(language.Mouse.Rows,
+                    row => row.Description.Contains(ViewerSettings.TrayHighQualityDownscaleMenuText, StringComparison.Ordinal));
+                Assert.Contains(downscale.Description, documentText);
             }
         }
         finally { window.Close(); }

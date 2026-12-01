@@ -1,10 +1,11 @@
 using System.IO;
+using System.Windows.Media;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
 namespace CSTViewer;
 
-/// <summary>常駐中の表示・終了操作を通知領域に用意する。</summary>
+/// <summary>常駐中の表示・設定・終了操作を通知領域に用意する。</summary>
 internal sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _notifyIcon;
@@ -13,7 +14,7 @@ internal sealed class TrayIcon : IDisposable
     private readonly Drawing.Font _font;
     private bool _disposed;
 
-    public TrayIcon(Action openViewer, Action exitApplication)
+    public TrayIcon(Action openViewer, Action<BitmapScalingMode> setIdleDownscaleMode, Action exitApplication)
     {
         // アイコンを埋め込みリソースから読み、配置先や単一ファイル発行に依存させない。
         using Stream stream = typeof(TrayIcon).Assembly.GetManifestResourceStream(ViewerSettings.TrayIconResourceName)
@@ -32,6 +33,12 @@ internal sealed class TrayIcon : IDisposable
             Renderer = new Forms.ToolStripProfessionalRenderer(new DarkMenuColors()) { RoundedEdges = false }
         };
         var openItem = new Forms.ToolStripMenuItem("Open CSTViewer") { Name = "TrayOpenViewerMenuItem" };
+        var downscaleQualityItem = new Forms.ToolStripMenuItem(ViewerSettings.TrayHighQualityDownscaleMenuText)
+        {
+            Name = "TrayHighQualityDownscaleMenuItem",
+            CheckOnClick = true,
+            Checked = ViewerSettings.IdleDownscaleMode == BitmapScalingMode.HighQuality
+        };
         var keepZoomImageItem = new Forms.ToolStripMenuItem("Keep detail while zooming TIFFs")
         {
             Name = "TrayKeepZoomStartImageMenuItem",
@@ -40,9 +47,12 @@ internal sealed class TrayIcon : IDisposable
         };
         var exitItem = new Forms.ToolStripMenuItem("Exit") { Name = "TrayExitApplicationMenuItem" };
         openItem.Click += (_, _) => openViewer();
+        downscaleQualityItem.CheckedChanged += (_, _) => setIdleDownscaleMode(downscaleQualityItem.Checked
+            ? BitmapScalingMode.HighQuality : BitmapScalingMode.LowQuality);
         keepZoomImageItem.CheckedChanged += (_, _) => ViewerSettings.KeepZoomStartImage = keepZoomImageItem.Checked;
         exitItem.Click += (_, _) => exitApplication();
         _menu.Items.Add(openItem);
+        _menu.Items.Add(downscaleQualityItem);
         _menu.Items.Add(keepZoomImageItem);
         _menu.Items.Add(exitItem);
         _notifyIcon = new Forms.NotifyIcon
