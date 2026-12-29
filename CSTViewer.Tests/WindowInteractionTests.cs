@@ -37,7 +37,7 @@ public class WindowInteractionTests
     });
 
     [Theory]
-    [InlineData(1, BitmapScalingMode.LowQuality)]
+    [InlineData(1, BitmapScalingMode.HighQuality)]
     [InlineData(10, BitmapScalingMode.NearestNeighbor)]
     public Task Panning_PreservesInterpolationAndBitmapThroughPressDragAndRelease(int zoomSteps, BitmapScalingMode expectedMode)
     {

@@ -230,7 +230,8 @@ public class RotationInteractionTests
             window.Show();
             window.Width = ViewerSettings.MinimumWindowWidth;
             window.UpdateLayout();
-            foreach (var button in ((WrapPanel)window.FindName("MainToolbar")).Children.OfType<ButtonBase>())
+            var toolbar = (WrapPanel)window.FindName("MainToolbar");
+            foreach (var button in toolbar.Children.OfType<ButtonBase>())
             {
                 Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)));
                 Assert.NotNull(button.ToolTip);
@@ -245,8 +246,11 @@ public class RotationInteractionTests
                 Assert.InRange(icon.ActualHeight, 1, ViewerSettings.ToolbarButtonHeight);
                 Assert.Equal(button.Foreground, icon.Foreground);
             }
-            var rotateLeft = (ToolbarIcon)GetButton(window, "RotateLeftButton").Content;
-            Assert.True(rotateLeft.IsMirrored);
+            var rotateLeft = GetButton(window, "RotateLeftButton");
+            var rotateRight = GetButton(window, "RotateRightButton");
+            Assert.Equal(toolbar.Children.IndexOf(rotateLeft) + 1, toolbar.Children.IndexOf(rotateRight));
+            Assert.True(((ToolbarIcon)rotateLeft.Content).IsMirrored);
+            Assert.False(((ToolbarIcon)rotateRight.Content).IsMirrored);
             foreach (string name in new[] { "PreviousPageButton", "NextPageButton" })
             {
                 var button = GetButton(window, name);

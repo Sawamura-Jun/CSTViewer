@@ -49,17 +49,16 @@ public class ImageSamplingQualityTests
             var qualityItem = Assert.IsType<Forms.ToolStripMenuItem>(
                 notifyIcon.ContextMenuStrip!.Items["TrayHighQualityDownscaleMenuItem"]);
             window.UpdateBitmapScalingMode();
-            Assert.False(qualityItem.Checked);
-            AssertScalingModes(BitmapScalingMode.LowQuality);
-            qualityItem.PerformClick();
             Assert.True(qualityItem.Checked);
             AssertScalingModes(BitmapScalingMode.HighQuality);
             qualityItem.PerformClick();
             Assert.False(qualityItem.Checked);
             AssertScalingModes(BitmapScalingMode.LowQuality);
+            qualityItem.PerformClick();
+            Assert.True(qualityItem.Checked);
+            AssertScalingModes(BitmapScalingMode.HighQuality);
 
             // 等倍以上では、設定にかかわらず最近傍補間を使う。
-            qualityItem.PerformClick();
             viewport.ZoomToScale(new Point(0, 0), 1.25 / minDpiScale);
             window.UpdateBitmapScalingMode();
             AssertScalingModes(BitmapScalingMode.NearestNeighbor);
@@ -165,7 +164,7 @@ public class ImageSamplingQualityTests
             var fit = image.Source;
             Assert.NotNull(fit);
             Assert.True(viewport.IsFitMode);
-            Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(image));
+            Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(image));
             var canvas = (FrameworkElement)window.FindName("ImageViewportCanvas");
             window.HandleViewportWheel(new Point(canvas.ActualWidth / 2, canvas.ActualHeight / 2),
                 120 * 2, System.Windows.Input.ModifierKeys.None);
@@ -174,7 +173,7 @@ public class ImageSamplingQualityTests
             Assert.True(viewport.IsFitMode);
             Assert.Same(fit, image.Source);
             Assert.Null(image.Clip);
-            Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(image));
+            Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(image));
         }
         finally
         {

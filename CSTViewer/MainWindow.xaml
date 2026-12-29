@@ -135,18 +135,6 @@
                     </ToggleButton.ToolTip>
                 </ToggleButton>
             </StackPanel>
-            <Button x:Name="RotateRightButton" AutomationProperties.Name="Rotate 90 degrees right (R)"
-                    MinWidth="0" Margin="{x:Static local:ViewerSettings.ToolbarButtonMargin}"
-                    FontSize="{x:Static local:ViewerSettings.UiFontSize}"
-                    Height="{x:Static local:ViewerSettings.ToolbarButtonHeight}" MinHeight="0"
-                    Padding="{x:Static local:ViewerSettings.ToolbarButtonPadding}"
-                    IsEnabled="False" Click="RotateRightButton_Click">
-                <local:ToolbarIcon Glyph="&#xE7AD;" IsHitTestVisible="False" />
-                <Button.ToolTip>
-                    <ToolTip FontSize="{x:Static local:ViewerSettings.UiFontSize}"
-                             Content="Rotate the displayed page 90° right (R). In Sync mode, rotate both windows. The original files are unchanged." />
-                </Button.ToolTip>
-            </Button>
             <Button x:Name="RotateLeftButton" AutomationProperties.Name="Rotate 90 degrees left (L)"
                     MinWidth="0" Margin="{x:Static local:ViewerSettings.ToolbarButtonMargin}"
                     FontSize="{x:Static local:ViewerSettings.UiFontSize}"
@@ -157,6 +145,18 @@
                 <Button.ToolTip>
                     <ToolTip FontSize="{x:Static local:ViewerSettings.UiFontSize}"
                              Content="Rotate the displayed page 90° left (L). In Sync mode, rotate both windows. The original files are unchanged." />
+                </Button.ToolTip>
+            </Button>
+            <Button x:Name="RotateRightButton" AutomationProperties.Name="Rotate 90 degrees right (R)"
+                    MinWidth="0" Margin="{x:Static local:ViewerSettings.ToolbarButtonMargin}"
+                    FontSize="{x:Static local:ViewerSettings.UiFontSize}"
+                    Height="{x:Static local:ViewerSettings.ToolbarButtonHeight}" MinHeight="0"
+                    Padding="{x:Static local:ViewerSettings.ToolbarButtonPadding}"
+                    IsEnabled="False" Click="RotateRightButton_Click">
+                <local:ToolbarIcon Glyph="&#xE7AD;" IsHitTestVisible="False" />
+                <Button.ToolTip>
+                    <ToolTip FontSize="{x:Static local:ViewerSettings.UiFontSize}"
+                             Content="Rotate the displayed page 90° right (R). In Sync mode, rotate both windows. The original files are unchanged." />
                 </Button.ToolTip>
             </Button>
             <Button x:Name="PreviousPageButton" AutomationProperties.Name="Previous page (Page Up or 1)" Margin="{x:Static local:ViewerSettings.ToolbarButtonMargin}"

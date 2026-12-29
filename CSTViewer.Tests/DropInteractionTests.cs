@@ -123,12 +123,12 @@ public class DropInteractionTests
                     Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(image));
                     await WaitForAsync(() => regionImage.Source is not null
                         && detailField.GetValue(window) is ImageDetailRegion { Rectangle: { X: 0, Y: 0, Width: 4000, Height: 2000 } }
-                        && RenderOptions.GetBitmapScalingMode(regionImage) == BitmapScalingMode.LowQuality);
+                        && RenderOptions.GetBitmapScalingMode(regionImage) == BitmapScalingMode.HighQuality);
                     var detail = Assert.IsAssignableFrom<BitmapSource>(regionImage.Source);
                     Assert.Same(preview, image.Source);
                     Assert.True(detail.PixelWidth / regionImage.Width > preview.PixelWidth / image.Width);
                     // 高精細領域は縮小描画になるため、領域側の補間方式を更新する。
-                    Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(regionImage));
+                    Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(regionImage));
                     // 領域画像から全体画像への更新を待ってから、再訪時のキャッシュ再利用を比較する。
                     if (attempt == 0)
                     {
@@ -169,7 +169,7 @@ public class DropInteractionTests
                 var regionImage = (Image)window.FindName("DetailRegionImage");
                 RaiseWheel(canvas, 1);
                 await WaitForAsync(() => regionImage.Source is not null);
-                Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(regionImage));
+                Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(regionImage));
 
                 RaiseWheel(canvas, 1);
                 Assert.Same(preview, image.Source);
@@ -185,7 +185,7 @@ public class DropInteractionTests
                 // 停止後は新しい倍率に合う高精細画像を表示し、縮小補間を維持する。
                 await WaitForAsync(() => regionImage.Source is not null
                     && regionImage.Visibility == Visibility.Visible
-                    && RenderOptions.GetBitmapScalingMode(regionImage) == BitmapScalingMode.LowQuality);
+                    && RenderOptions.GetBitmapScalingMode(regionImage) == BitmapScalingMode.HighQuality);
                 Assert.Same(preview, image.Source);
             }
             finally
@@ -237,7 +237,7 @@ public class DropInteractionTests
                 await WaitForAsync(() => !(bool)zoomField.GetValue(window)!
                     && session.Mipmaps.Get(fullDetail.Bitmap, level, fullDetail.PageIndex) is { } cached
                     && ReferenceEquals(cached, regionImage.Source)
-                    && RenderOptions.GetBitmapScalingMode(regionImage) == BitmapScalingMode.LowQuality);
+                    && RenderOptions.GetBitmapScalingMode(regionImage) == BitmapScalingMode.HighQuality);
                 Assert.Same(fullDetail, detailField.GetValue(window));
                 var reduced = (BitmapSource)regionImage.Source;
                 Assert.True(reduced.IsFrozen);
@@ -245,7 +245,7 @@ public class DropInteractionTests
                 Assert.Equal(matrix, ((MatrixTransform)image.RenderTransform).Matrix);
                 Assert.Equal(4000, image.Width);
                 Assert.Equal(2000, image.Height);
-                Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(regionImage));
+                Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(regionImage));
 
                 RaiseWheel(canvas, 7);
                 Assert.Same(preview, image.Source);
@@ -258,7 +258,7 @@ public class DropInteractionTests
                 ((Button)window.FindName("FitImageButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.Same(preview, image.Source);
                 await WaitForAsync(() => regionImage.Source is null
-                    && RenderOptions.GetBitmapScalingMode(image) == BitmapScalingMode.LowQuality);
+                    && RenderOptions.GetBitmapScalingMode(image) == BitmapScalingMode.HighQuality);
                 Assert.Contains("(Fit)", ((TextBlock)window.FindName("ZoomStatusText")).Text);
                 // 詳細画像の読み込みやキャッシュ再利用でも、ログを作成しない。
                 Assert.False(File.Exists(logPath));
@@ -301,7 +301,7 @@ public class DropInteractionTests
                 // 同じ段階で足りる時は、プレビューと停止後の表示Bitmapが同じでもよい。
                 await WaitForAsync(() => !IsZoomInteracting(window)
                     && !ReferenceEquals(original, image.Source));
-                Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(image));
+                Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(image));
                 RaiseWheel(canvas, 7);
                 await WaitForAsync(() => ReferenceEquals(original, image.Source));
             }
@@ -353,7 +353,7 @@ public class DropInteractionTests
                 Assert.Contains("(Fit)", ((TextBlock)window.FindName("ZoomStatusText")).Text);
                 Assert.Same(preview, image.Source);
                 await WaitForAsync(() => !IsZoomInteracting(window) && regionImage.Source is null);
-                Assert.Equal(BitmapScalingMode.LowQuality, RenderOptions.GetBitmapScalingMode(image));
+                Assert.Equal(BitmapScalingMode.HighQuality, RenderOptions.GetBitmapScalingMode(image));
                 Assert.Equal(4000, image.Width);
                 Assert.Equal(2000, image.Height);
             }

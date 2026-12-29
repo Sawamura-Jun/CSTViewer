@@ -7,7 +7,7 @@ namespace CSTViewer;
 /// <summary>表示と操作感を調整するための主要パラメータ。</summary>
 public static class ViewerSettings
 {
-    public const string ApplicationTitle = "CSTViewer v1.2.6";
+    public const string ApplicationTitle = "CSTViewer v1.2.7";
     public const string UiCultureName = StartupSettings.UiCultureName;
     public const string TrayIconResourceName = "CSTViewer.Assets.CSTViewer.ico";
     public const string TrayMenuFontFamily = "Segoe UI";
@@ -112,7 +112,7 @@ public static class ViewerSettings
     public const double MipmapMinimumDisplayScale = 0.4;
     // 等倍未満では、操作が落ち着いた後の補間品質をトレイから選べる。
     public const double BitmapSmoothScaleThreshold = 1.0;
-    internal static BitmapScalingMode IdleDownscaleMode { get; set; } = BitmapScalingMode.LowQuality;
+    internal static BitmapScalingMode IdleDownscaleMode { get; set; } = BitmapScalingMode.HighQuality;
     public const int MipmapCachePageLimit = 16;
     public const int PreviewCachePageLimit = 64;
     public static readonly bool EnablePerformanceLogging = false;
